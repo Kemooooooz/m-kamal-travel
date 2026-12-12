@@ -123,7 +123,18 @@ main{position:relative;z-index:1;overflow-x:clip}
   background:linear-gradient(180deg,var(--gold-soft),var(--gold) 70%);
   -webkit-background-clip:text;background-clip:text;color:transparent;
 }
-.hero .tagline{margin-top:22px;font-size:clamp(1.05rem,3.4vw,1.35rem);font-weight:300;color:var(--muted)}
+.hero .tagline{margin-top:20px;max-width:min(640px,88vw);font-size:clamp(1.05rem,3.6vw,1.35rem);font-weight:400;line-height:1.9;text-wrap:balance}
+.tagline-text{
+  background:linear-gradient(100deg,#B8912A 0%,var(--gold-soft) 35%,#FFF3C4 50%,var(--gold-soft) 65%,#B8912A 100%);
+  background-size:220% 100%;background-position:120% 0;
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 0 14px rgba(227,195,107,.28));
+  animation:tagline-shine 5.5s var(--ease) 1.2s infinite;
+}
+@keyframes tagline-shine{
+  0%{background-position:120% 0}
+  45%,100%{background-position:-120% 0}
+}
 .scroll-cue{
   position:relative;margin-top:34px;
   display:flex;flex-direction:column;align-items:center;gap:10px;min-height:44px;min-width:44px;
@@ -549,6 +560,7 @@ footer .wa-btn{margin-top:28px}
   .hero-inner,.hero h1 .word,.hero .name,.wa-float::after,.type-caret{animation:none}
   .hero-inner,.hero h1 .word,.hero .name{opacity:1;transform:none;filter:none}
   .type-caret{display:none}
+  .tagline-text{animation:none;background-position:50% 0}
   .card::after,.faq details::after,.wa-btn::after,.inquire::after,.ghost-btn::after,.wa-float::after{display:none}
   .wa-btn,.wa-float,.inquire,.ghost-btn,.dest-chips span{transition:none}
   .wa-btn:hover,.wa-float:hover,.inquire:hover,.ghost-btn:hover,.dest-chips span:hover{transform:none}
@@ -5276,7 +5288,7 @@ var CONTENT = {
   hero: {
     title: "MK Travel",
     name: "خدمات السفر والسياحة",
-    tagline: "تأشيرات وعمرة وزيارات عائلية",
+    tagline: "سفرك مرتب من أول خطوة لحدي ما توصل",
     scrollHint: "الخدمات",
     artAlt: "رسمة لثلاثة مسافرين سودانيين: امرأة بحجاب بنفسجي تحمل جواز سفر، وشاب يحمل خريطة وكاميرا، وشاب بقبعة وحقيبة سفر",
     ctaWhatsapp: "كلّمنا واتساب",
@@ -5450,7 +5462,6 @@ var tagline = el("p", "tagline");
 tagline.setAttribute("aria-label", CONTENT.hero.tagline);
 heroInner.appendChild(tagline);
 var heroCtas = el("div", "hero-ctas");
-heroCtas.appendChild(waButton("wa-btn", CONTENT.hero.ctaWhatsapp, CONTENT.hero.whatsappMessage));
 var heroServices = el("a", "ghost-btn", CONTENT.hero.ctaServices);
 heroServices.href = "#services";
 heroCtas.appendChild(heroServices);
@@ -5678,8 +5689,8 @@ document.body.appendChild(waFloat);
 /* ── motion layer: typewriter, count-up, gold particles, burst ── */
 (function typewriter() {
   var full = CONTENT.hero.tagline;
-  if (reduced) { tagline.textContent = full; return; }
-  var text = el("span"); text.setAttribute("aria-hidden", "true");
+  if (reduced) { var still = el("span", "tagline-text", full); still.setAttribute("aria-hidden", "true"); tagline.appendChild(still); return; }
+  var text = el("span", "tagline-text"); text.setAttribute("aria-hidden", "true");
   var caret = el("span", "type-caret"); caret.setAttribute("aria-hidden", "true");
   tagline.appendChild(text); tagline.appendChild(caret);
   var chars = Array.from(full), i = 0;
