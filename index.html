@@ -465,6 +465,26 @@ footer .wa-btn{margin-top:28px}
   .disc-wrap{width:128px;height:128px}
 }
 
+/* ── umrah: the one service that carries its own four lines ── */
+.umrah .desc{max-width:44ch}
+.umrah-foot{grid-column:1/-1;margin-top:6px}
+.umrah-lines{margin-top:14px;display:grid;grid-template-columns:repeat(4,1fr);gap:0 30px;list-style:none}
+.umrah-line{display:flex;gap:14px;padding:20px 2px;border-top:1px solid rgba(201,162,39,.18)}
+.umrah-line .tick{
+  flex:0 0 auto;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;
+  border:1px solid rgba(201,162,39,.55);color:var(--gold-soft);font-size:.86rem;font-weight:700;
+  background:radial-gradient(120% 120% at 32% 24%,rgba(201,162,39,.20),rgba(11,20,36,.45));
+}
+.umrah-line h3{font-size:1.08rem;font-weight:700;line-height:1.6}
+.umrah-line p{margin-top:4px;color:var(--muted);font-weight:300;line-height:1.85;font-size:.95rem}
+.umrah-foot .inquire{margin-top:26px}
+@media (max-width:980px){
+  .umrah-lines{grid-template-columns:1fr 1fr;gap:0 24px}
+}
+@media (max-width:560px){
+  .umrah-lines{grid-template-columns:1fr}
+}
+
 /* ══ motion design layer: kinetic type, zoom-through, particles,
       light sweep, liquid buttons, burst ══ */
 #gold-particles{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
@@ -5300,7 +5320,17 @@ var CONTENT = {
     { num: "02", title: "حجوزات البواخر",           desc: "رحلات بحرية بين جدة وسواكن.",                  model: "ferry" },
     { num: "03", title: "حجوزات الفنادق",           desc: "خيارات عالمية وبأفضل الأسعار.",                 model: "hotel" },
     { num: "04", title: "الزيارة العائلية – السعودية", desc: "حجز موعد تساهيل + كل الإجراءات.",            model: "passport" },
-    { num: "05", title: "العمرة",                   desc: "ترتيب رحلة العمرة من التأشيرة إلى السكن والتنقل.", model: "cube" },
+    /* ✎ 05 — قسم العمرة: كل سطر في lines بيطلع كارت في القسم.
+       زيد سطر جديد أو احذف اللي ما عايزه، والقسم بيتظبط على الموجود. */
+    { num: "05", title: "العمرة",
+      desc: "ترتيب رحلة العمرة من التأشيرة إلى السكن والتنقل.",
+      model: "cube",
+      lines: [
+        { title: "التأشيرة", desc: "ملف التأشيرة كامل ومتابعة خطوة بخطوة." },
+        { title: "السكن",    desc: "نحجز ليك سكنك ضمن ترتيب الرحلة." },
+        { title: "التنقل",   desc: "نرتب ليك التنقل خلال الرحلة." },
+        { title: "التذاكر",  desc: "تذاكر طيران على كل الخطوط بأسعار تنافسية." }
+      ] },
     { num: "06", title: "الموافقات الأمنية",        desc: "القاهرة – بنغازي.",                             model: "sheet" },
     { num: "07", title: "تأشيرة الهند",             desc: "علاجية – دراسية.",                              model: "india" },
     { num: "08", title: "تأشيرات أفريقية",          desc: "إثيوبيا – يوغندا – كينيا – رواندا.",            model: "africa" },
@@ -5523,8 +5553,9 @@ intro.appendChild(slogan);
 page.appendChild(intro);
 
 CONTENT.services.forEach(function (s, i) {
-  var sec = el("section", "service" + (i % 2 ? " flip" : ""));
-  sec.id = "service-" + (i + 1);
+  var feature = !!(s.lines && s.lines.length);
+  var sec = el("section", "service" + (i % 2 ? " flip" : "") + (feature ? " umrah" : ""));
+  sec.id = feature ? "umrah" : "service-" + (i + 1);
   var txt = el("div", "txt reveal");
   txt.dataset.from = revealDirs[i % revealDirs.length];
   var ghost = el("span", "ghost", s.num); ghost.setAttribute("aria-hidden", "true");
@@ -5536,7 +5567,7 @@ CONTENT.services.forEach(function (s, i) {
   txt.appendChild(numLine);
   txt.appendChild(el("h2", null, s.title));
   txt.appendChild(el("p", "desc", s.desc));
-  txt.appendChild(waButton("inquire", CONTENT.ui.inquire, CONTENT.ui.inquireMessage + s.title));
+  if (!feature) txt.appendChild(waButton("inquire", CONTENT.ui.inquire, CONTENT.ui.inquireMessage + s.title));
   var stage = el("div", "stage reveal");
   stage.dataset.from = revealDirs[(i + 2) % revealDirs.length];
   stage.dataset.model = s.model;
@@ -5544,6 +5575,24 @@ CONTENT.services.forEach(function (s, i) {
   stage.appendChild(el("span", "drag-hint", CONTENT.ui.dragHint));
   sec.appendChild(txt);
   sec.appendChild(stage);
+  if (feature) {
+    var foot = el("div", "umrah-foot reveal"); foot.dataset.from = "up";
+    var lines = el("ul", "umrah-lines");
+    s.lines.forEach(function (ln, k) {
+      var li = el("li", "umrah-line");
+      var tick = el("span", "tick", String(k + 1));
+      tick.setAttribute("aria-hidden", "true");
+      li.appendChild(tick);
+      var lineBody = el("div");
+      lineBody.appendChild(el("h3", null, ln.title));
+      lineBody.appendChild(el("p", null, ln.desc));
+      li.appendChild(lineBody);
+      lines.appendChild(li);
+    });
+    foot.appendChild(lines);
+    foot.appendChild(waButton("inquire", CONTENT.ui.inquire, CONTENT.ui.inquireMessage + s.title));
+    sec.appendChild(foot);
+  }
   page.appendChild(sec);
   stageHosts.push(stage);
 });
